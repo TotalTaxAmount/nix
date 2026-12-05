@@ -79,7 +79,7 @@ in
     hashedPassword = "!";
   };
 
-  users.users.${user}.extraGroups = [ "compute" ];
+  users.users.${user}.extraGroups = [ "compute" "docker" ];
 
   systemd.tmpfiles.rules = [
     "d /home/compute 0750 compute compute - -"

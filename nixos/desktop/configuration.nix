@@ -73,6 +73,7 @@
   services = {
     openssh = {
       enable = true;
+      settings.PermitRootLogin = "prohibit-password";
     };
 
     scx-loader = {
@@ -138,6 +139,10 @@
     blueman.enable = true;
     ratbagd.enable = true;
   };
+
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDiTUrfaLhqJw7FQuaChPlaf2bxeWet1m9IS6uZW1m0T openpgp:0xC1672829"
+  ];
 
   systemd.tmpfiles.rules = [
     "d /home/${user}/.local/share/deadlock-api-ingest 0755 totaltaxamount users -" # Fix deadlock-api-ingest
