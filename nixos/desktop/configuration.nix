@@ -10,6 +10,7 @@
 {
   imports = [
     ./hardware.nix
+    ../../modules/nomad
     inputs.nvml-tune.nixosModules.nvml
     inputs.nix-citizen.nixosModules.StarCitizen
     inputs.deadlock-api-ingest.nixosModules.default
@@ -222,7 +223,7 @@
 
     podman = {
       enable = true;
-      dockerCompat = true;
+      dockerCompat = false;
     };
   };
 
