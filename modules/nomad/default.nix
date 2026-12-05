@@ -51,11 +51,13 @@ in
 
         cni_path = "${pkgs.cni-plugins}/bin";
         options."driver.allowlist" = "exec,docker";
+	telemetry = {
+  	  publish_allocation_metrics = true;
+  	  ublish_node_metrics = true;
+	};
 
         reserved = {
-          cores = "0-3";
           memory = 8192;
-        };
       };
     };
   };
