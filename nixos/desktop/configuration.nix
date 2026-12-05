@@ -140,10 +140,6 @@
     ratbagd.enable = true;
   };
 
-  users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDiTUrfaLhqJw7FQuaChPlaf2bxeWet1m9IS6uZW1m0T openpgp:0xC1672829"
-  ];
-
   systemd.tmpfiles.rules = [
     "d /home/${user}/.local/share/deadlock-api-ingest 0755 totaltaxamount users -" # Fix deadlock-api-ingest
   ];
@@ -204,9 +200,28 @@
   };
 
   networking = {
+    useDHCP = false;
+    interfaces.wlp6s0.useDHCP = true;
+
+    dhcpcd.extraConfig = ''
+          interface wlp6s0
+          nogateway
+          nohook resolv.conf
+        '';
+    interfaces.enp9s0.ipv4.addresses = [
+      {
+       address = "10.1.10.20";
+       prefixLength = 24;
+      }
+    ];
+
+    defaultGateway = {
+      address = "10.1.10.1";
+      interface = "enp9s0";
+    };
+
     nameservers = [
-      "1.1.1.1"
-      "9.9.9.9"
+      "10.1.10.203"
     ];
 
     firewall = {
