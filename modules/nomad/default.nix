@@ -42,6 +42,11 @@ in
 
       server.enabled = false;
 
+      telemetry = {
+        publish_allocation_metrics = true;
+        publish_node_metrics = true;
+      };
+
       client = {
         enabled = true;
         servers = [ "${cluster.serverAddress}:4647" ];
@@ -51,13 +56,10 @@ in
 
         cni_path = "${pkgs.cni-plugins}/bin";
         options."driver.allowlist" = "exec,docker";
-	telemetry = {
-  	  publish_allocation_metrics = true;
-  	  ublish_node_metrics = true;
-	};
 
         reserved = {
           memory = 8192;
+        };
       };
     };
   };
