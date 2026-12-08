@@ -138,7 +138,25 @@ in
       # Keep in sync with the [A] subkey: gpg --with-keygrip -K
       sshKeys = [ "48A4A8CC13DE86B3691EC7AD8A742D080E80DC1B" ];
       pinentry.package = lib.mkDefault pkgs.pinentry-gnome3;
+
+      defaultCacheTtl = 16777215;
+      maxCacheTtl = 16777215;
+      defaultCacheTtlSsh = 16777215;
+      maxCacheTtlSsh = 16777215;
+
+      # Required for pam_gnupg to preset the passphrase at login.
+      extraConfig = ''
+        allow-preset-passphrase
+      '';
     };
+
+    # Keygrips pam_gnupg should unlock with the login password.
+    # Query with: gpg -K --with-keygrip
+    home.file.".pam-gnupg".text = ''
+      3EEFD2B72A3BA4AC342B7BFDA2734AC785C08A32
+      1554AAD9EC92B4C380F2A9193A4815B3DC63EDEB
+      48A4A8CC13DE86B3691EC7AD8A742D080E80DC1B
+    '';
 
     nix.gc = {
       automatic = true;

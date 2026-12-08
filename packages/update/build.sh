@@ -81,11 +81,19 @@ set_host() {
 
 rebuild_system() {
   require_host
-  prime_sudo
+
   if command -v nom >/dev/null 2>&1; then
-    nom build --no-link "$REPO_ROOT#nixosConfigurations.$NIXOS_HOST.config.system.build.toplevel"
+    sudo_cmd -v
+
+    nixos_rebuild switch \
+      --flake "$REPO_ROOT#$NIXOS_HOST" \
+      --log-format internal-json \
+      2>&1 | nom --json
+  else
+    nixos_rebuild switch \
+      --flake "$REPO_ROOT#$NIXOS_HOST" \
+      --print-build-logs
   fi
-  nixos_rebuild switch --flake "$REPO_ROOT#$NIXOS_HOST"
 }
 
 rebuild_home() {

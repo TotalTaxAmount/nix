@@ -1,4 +1,5 @@
 {
+  config,
   host,
   lib,
   pkgs,
@@ -27,11 +28,20 @@
     dev.enable = true;
   };
 
-  nix.settings.experimental-features = [
-    # Not sure if this is still needed
-    "nix-command"
-    "flakes"
-  ];
+  nix.settings = {
+    experimental-features = [
+      # Not sure if this is still needed
+      "nix-command"
+      "flakes"
+    ];
+
+    substituters = [
+      "https://cache.nixos-cuda.org"
+    ];
+    trusted-public-keys = [
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+    ];
+  };
 
   nixpkgs.overlays = [
     inputs.nix-cachyos-kernel.overlays.pinned
@@ -154,6 +164,26 @@
     rtkit.enable = true; # Need for pipewire
     polkit.enable = true;
     pam.services.gdm.enableGnomeKeyring = true;
+
+    # Unlock the GPG keyring at login by handing ly's login password to
+    # gpg-agent (the login and GPG passphrases are the same). ly sets
+    # useDefaultRules = false, so the built-in `gnupg` PAM option is ignored
+    # and the rules have to be appended to its stack explicitly.
+    pam.services.ly.rules = lib.mkIf config.services.displayManager.ly.enable {
+      auth.gnupg = {
+        control = "optional";
+        modulePath = "${pkgs.pam_gnupg}/lib/security/pam_gnupg.so";
+        # Delay the handoff until the session phase, when XDG_RUNTIME_DIR
+        # and the user manager (pam_systemd) are available.
+        settings.store-only = true;
+        order = config.security.pam.services.ly.rules.auth.login.order + 10;
+      };
+      session.gnupg = {
+        control = "optional";
+        modulePath = "${pkgs.pam_gnupg}/lib/security/pam_gnupg.so";
+        order = config.security.pam.services.ly.rules.session.login.order + 10;
+      };
+    };
   };
 
   programs.zsh = {

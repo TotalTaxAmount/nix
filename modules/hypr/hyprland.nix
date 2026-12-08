@@ -344,6 +344,12 @@ let
     -- start-up -------------------------------------------------------------
     hl.on("hyprland.start", function()
       -- hl.exec_cmd("dbus-update-activation-environment --systemd DISPLAY HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user stop hyprland-session.target && systemctl --user start hyprland-session.target")
+
+      -- PAM already started and unlocked the login keyring at login. Attach it
+      -- to the session bus so it does not time out and die, which would make
+      -- D-Bus start a fresh locked daemon and prompt for the password.
+      hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
+
       hl.exec_cmd("${backgrounds}/bin/backgrounds")
       hl.exec_cmd("${pkgs.copyq}/bin/copyq")
       hl.exec_cmd("hyprctl setcursor ${config.cursor.name} ${toString config.cursor.size}")

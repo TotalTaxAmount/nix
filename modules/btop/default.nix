@@ -15,6 +15,10 @@ in
 {
   programs.btop = {
     enable = true;
+    # Add /run/opengl-driver/lib to the RUNPATH so btop's runtime
+    # dlopen("libnvidia-ml.so.1") finds the NVIDIA driver libs on NixOS.
+    # (nixpkgs' cudaSupport flag only pulls in autoAddDriverRunpath.)
+    package = pkgs.btop.override { cudaSupport = true; };
     settings = {
       color_theme = "system";
       enable_gpu = true;
